@@ -6,6 +6,29 @@
 ![URL Generator](screenshots/url_generator.png)
 ![Links From File](screenshots/from_file.png)
 ---
+## Windows edition (PowerShell + WPF)
+
+The same downloader as a native window: no Python, no packages, no web server. It needs only Windows PowerShell 5.1, which is part of Windows.
+
+![Windows edition: URL list](docs/powershell-list.png)
+![Windows edition: episodes of a show](docs/powershell-show.png)
+
+**Start:** double-click `PowerShell\LearnVideoDownloader.cmd`.
+
+Four ways to choose what to download:
+
+- **URL list**: episode addresses, one per line.
+- **Sequence**: two addresses of one series; the number that differs is counted from 1.
+- **From file**: a text file with one address per line.
+- **Show episodes**: the address of a show, such as `https://learn.microsoft.com/en-us/shows/data-exposed/`; tick the episodes you want.
+
+Then choose video, audio, subtitles and their languages, and the folder (by default `downloads` in the project). The choices are remembered; `.env` and `DOWNLOAD_DIR` are used by the Python version only.
+
+If the best video quality fails, the next one is tried. A file gets its own name only when it has arrived completely; **Cancel** leaves no partial files. Some older course series have been retired by Microsoft and their addresses redirect elsewhere: the log says so.
+
+Development: `.\tasks.ps1 help`, procedures in [dev/PROCEDURES.md](dev/PROCEDURES.md).
+
+---
 ## Features
 
 - **Smart Video Quality Fallback**: Automatically downloads the best available quality (high → medium → low)

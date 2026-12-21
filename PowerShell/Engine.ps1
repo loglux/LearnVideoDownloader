@@ -4,6 +4,7 @@
 Add-Type -AssemblyName System.Net.Http
 
 $script:LvdApiBase = 'https://learn.microsoft.com/api/video/public/v1/entries'
+$script:LvdSite = 'https://learn.microsoft.com'
 $script:LvdClient = $null
 
 function Get-LvdClient {
@@ -210,4 +211,42 @@ function Invoke-LvdBatch {
     $word = if ($cancelled) { 'Cancelled' } else { 'Finished' }
     Write-LvdLog "$word. Files saved: $($state.Files). Failures: $($state.Failures)."
     [pscustomobject]@{ Files = $state.Files; Failures = $state.Failures; Cancelled = $cancelled }
+}
+
+# A show's address, one of its episodes' addresses, or just its name.
+function Get-LvdShowName([string]$Text) {
+    $text = $Text.Trim()
+    if ($text -match '^https?://[^/]+/(?:([a-z]{2,3}-[a-z]{2,4})/)?shows/([A-Za-z0-9-]+)') {
+        return [pscustomobject]@{ Name = $Matches[2]; Locale = $(if ($Matches[1]) { $Matches[1] } else { 'en-us' }) }
+    }
+    if ($text -match '^[A-Za-z0-9-]+$') { return [pscustomobject]@{ Name = $text; Locale = 'en-us' } }
+    throw "Not a show address or name: '$text'"
+}
+
+# Newest first. The catalog gives at most 30 at a time.
+function Get-LvdShowEpisodes {
+    param([string]$Show, [int]$Count = 30, [string]$Site, [System.Threading.CancellationToken]$Token = [System.Threading.CancellationToken]::None)
+    if (-not $Site) { $Site = $script:LvdSite }
+    $name = Get-LvdShowName $Show
+    $episodes = [System.Collections.Generic.List[object]]::new()
+    $total = 0
+    do {
+        $url = "$Site/api/contentbrowser/search/shows/$($name.Name)/episodes?locale=$($name.Locale)" +
+            "&%24orderBy=upload_date%20desc&%24top=30&%24skip=$($episodes.Count)"
+        $response = Get-LvdResponse $url $Token
+        try {
+            if (-not $response.IsSuccessStatusCode) { throw "The catalog answered HTTP $([int]$response.StatusCode)" }
+            $page = (Wait-LvdTask ($response.Content.ReadAsStringAsync()) $Token) | ConvertFrom-Json
+        } finally { $response.Dispose() }
+        $total = [int]$page.count
+        $results = @($page.results | Where-Object { $_ -and $_.url -like '/shows/*' })
+        foreach ($r in $results) {
+            if ($episodes.Count -ge $Count) { break }
+            # 5.1 leaves an ISO date as text, pwsh turns it into a DateTime
+            $date = if ($r.upload_date -is [datetime]) { $r.upload_date.ToString('yyyy-MM-dd') } else { "$($r.upload_date)" -replace 'T.*$', '' }
+            $episodes.Add([pscustomobject]@{ Title = $r.title; Date = $date; Url = "$Site/$($name.Locale)$($r.url)" })
+        }
+    } while ($results.Count -and $episodes.Count -lt $Count -and $episodes.Count -lt $total)
+    if (-not $episodes.Count) { throw "No episodes found for the show '$($name.Name)'" }
+    [pscustomobject]@{ Total = $total; Episodes = $episodes.ToArray() }
 }

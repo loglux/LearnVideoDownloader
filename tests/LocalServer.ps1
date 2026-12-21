@@ -13,7 +13,9 @@ function Start-TestServer([hashtable]$Routes) {
                 try { $context = $listener.GetContext() } catch { break }
                 try {
                     $response = $context.Response
-                    $route = $routes[$context.Request.Url.AbsolutePath]
+                    $path = $context.Request.Url.AbsolutePath
+                    $route = $routes["$path|$($context.Request.QueryString['$skip'])"]
+                    if (-not $route) { $route = $routes[$path] }
                     if (-not $route) { $route = @{ Status = 404; Body = 'not found' } }
                     $response.StatusCode = if ($route.Status) { $route.Status } else { 200 }
                     if ($route.Location) { $response.Headers['Location'] = $route.Location }
@@ -45,7 +47,7 @@ function Stop-TestServer($Server) {
 
 # A made-up Learn site: one episode page and its API answer. -High/-Medium/-Low: 'ok', 'missing' or 'none'.
 function New-TestEpisode([hashtable]$Routes, [string]$Name, [string]$Base, [string]$Id,
-    [string]$High = 'ok', [string]$Medium = 'ok', [string]$Low = 'ok', [string]$Title = 'Module: &quot;one&quot;  &amp; two?') {
+    [string]$High = 'ok', [string]$Medium = 'ok', [string]$Low = 'ok', [string]$Title = 'Module: &quot;one&quot;  &amp; two?', [string]$Api = "/api") {
     $video = [ordered]@{}
     foreach ($q in @(@('highQualityVideoUrl', $High, 'high'), @('mediumQualityVideoUrl', $Medium, 'mid'), @('lowQualityVideoUrl', $Low, 'low'))) {
         $video[$q[0]] = if ($q[1] -eq 'none') { '' } else { "$Base/files/$Name-$($q[2]).mp4" }
@@ -57,5 +59,5 @@ function New-TestEpisode([hashtable]$Routes, [string]$Name, [string]$Base, [stri
     $Routes["/files/$Name-en.vtt"] = @{ Body = 'WEBVTT en' }
     $Routes["/files/$Name-ru.vtt"] = @{ Body = 'WEBVTT ru' }
     $Routes["/shows/$Name"] = @{ Body = "<html><head><meta content=`"$Id`" name=`"entryId`" /><meta property=`"og:title`" content=`"$Title`" /></head></html>" }
-    $Routes["/api/$Id"] = @{ Body = (@{ publicVideo = $video } | ConvertTo-Json -Depth 5) }
+    $Routes["$Api/$Id"] = @{ Body = (@{ publicVideo = $video } | ConvertTo-Json -Depth 5) }
 }
