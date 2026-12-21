@@ -1,0 +1,6 @@
+# Only the files of the PowerShell edition; the Python ones are left as they are.
+*.ps1  text eol=crlf
+*.psd1 text eol=crlf
+*.xaml text eol=crlf
+*.cmd  text eol=crlf
+.githooks/* text eol=lf

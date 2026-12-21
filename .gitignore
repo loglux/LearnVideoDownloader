@@ -1,0 +1,10 @@
+# downloads and local settings
+downloads/
+PowerShell/LearnVideoDownloader.settings.json
+.env
+__pycache__/
+
+# local notes for the coding assistant and work files
+CLAUDE.md
+.claude/
+work/
