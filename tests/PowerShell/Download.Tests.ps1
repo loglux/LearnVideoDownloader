@@ -83,6 +83,27 @@ Describe 'Regression: a retired episode that redirects elsewhere' {
     }
 }
 
+Describe 'Already downloaded files' {
+    BeforeAll {
+        $script:first = Invoke-TestBatch 'good'
+        $script:video = Join-Path $first.Folder 'videos\Module one & two_high_quality.mp4'
+    }
+    It 'leaves them alone and says so when asked to skip' {
+        Set-Content -LiteralPath $video -Value 'kept' -NoNewline
+        $again = Invoke-TestBatch 'good' @{ Folder = $first.Folder; SkipExisting = $true }
+        Get-Content -LiteralPath $video -Raw | Should -Be 'kept'
+        $again.Result.Files | Should -Be 0
+        $again.Result.Skipped | Should -Be 3
+        $again.Result.Failures | Should -Be 0
+        $again.Log | Should -Match 'Already there'
+    }
+    It 'downloads them again otherwise' {
+        Set-Content -LiteralPath $video -Value 'old' -NoNewline
+        (Invoke-TestBatch 'good' @{ Folder = $first.Folder }).Result.Files | Should -Be 3
+        Get-Content -LiteralPath $video -Raw | Should -Be 'video-high'
+    }
+}
+
 Describe 'Errors and cancelling' {
     It 'refuses an address that is not http or https' {
         $events = [System.Collections.Generic.List[object]]::new()

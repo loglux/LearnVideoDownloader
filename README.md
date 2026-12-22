@@ -24,6 +24,8 @@ Four ways to choose what to download:
 
 Then choose video, audio, subtitles and their languages, and the folder (by default `downloads` in the project). The choices are remembered; `.env` and `DOWNLOAD_DIR` are used by the Python version only.
 
+Files that are already in the folder are skipped (untick **Skip files already downloaded** to fetch them again; do so for files an interrupted run of the Python version may have left half-written). In the episode list, **Find in titles** narrows what is shown.
+
 If the best video quality fails, the next one is tried. A file gets its own name only when it has arrived completely; **Cancel** leaves no partial files. Some older course series have been retired by Microsoft and their addresses redirect elsewhere: the log says so.
 
 Development: `.\tasks.ps1 help`, procedures in [dev/PROCEDURES.md](dev/PROCEDURES.md).

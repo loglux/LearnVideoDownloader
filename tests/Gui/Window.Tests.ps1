@@ -70,7 +70,7 @@ try {
     Write-Check (Wait-Status 'No addresses') 'an empty list is refused'
     Set-Text 'Urls' "$site/shows/demo-1`r`n`r`n$site/shows/nothing"
     Invoke-Button 'Start'
-    Write-Check (Wait-Status 'Finished: 3 saved, 1 failed') 'one episode saved, the missing page reported'
+    Write-Check (Wait-Status 'Finished: 3 saved, 0 skipped, 1 failed') 'one episode saved, the missing page reported'
     Write-Check ((Get-Text 'Log') -match 'HTTP 404') 'the log says why'
     Write-Check (Test-Path "$work\downloads\videos\Demo 1_high_quality.mp4") 'the video is in videos\'
     Write-Check (Test-Path "$work\downloads\subtitles\Demo 1_en-us.vtt") 'the subtitles are in subtitles\'
@@ -81,14 +81,14 @@ try {
     Set-Text 'Sample2' "$site/shows/demo-5"
     Set-Text 'SequenceCount' '2'
     Invoke-Button 'Start'
-    Write-Check (Wait-Status 'Finished: 6 saved, 0 failed') 'demo-1 and demo-2 saved'
+    Write-Check (Wait-Status 'Finished: 3 saved, 3 skipped, 0 failed') 'demo-2 saved, demo-1 skipped as already there'
 
     Write-Host 'From file'
     Select-Tab 'TabFile'
     [IO.File]::WriteAllText("$work\links.txt", "$site/shows/demo-2`r`n")
     Set-Text 'FilePath' "$work\links.txt"
     Invoke-Button 'Start'
-    Write-Check (Wait-Status 'Finished: 3 saved, 0 failed') 'the episode from the file saved'
+    Write-Check (Wait-Status 'Finished: 0 saved, 3 skipped, 0 failed') 'the episode from the file is already there'
 
     Write-Host 'Show episodes'
     Select-Tab 'TabShow'
@@ -100,9 +100,15 @@ try {
     Write-Check ($items.Count -eq 2) 'two episodes listed'
     Invoke-Button 'Start'
     Write-Check (Wait-Status 'No addresses') 'nothing ticked, nothing downloaded'
+    Set-Text 'Find' 'TWO'
+    Invoke-Button 'SelectAll'
+    $states = @($items | ForEach-Object { (Get-Pattern $_ ([System.Windows.Automation.TogglePattern])).Current.ToggleState })
+    Write-Check ("$states" -eq 'Off On') 'Find hides the rest, Select all ticks only what is shown'
+    Invoke-Button 'SelectNone'
+    Set-Text 'Find' ''
     (Get-Pattern $items[0] ([System.Windows.Automation.TogglePattern])).Toggle()
     Invoke-Button 'Start'
-    Write-Check (Wait-Status 'Finished: 3 saved, 0 failed') 'the ticked episode saved'
+    Write-Check (Wait-Status 'Finished: 0 saved, 3 skipped, 0 failed') 'the ticked episode is already there'
 
     Write-Host 'Cancel and close'
     Select-Tab 'TabList'
