@@ -1,14 +1,13 @@
 # LearnVideoDownloader — Microsoft Learn Video, Audio & Subtitle Downloader
 
-*LearnVideoDownloader* is a Python script designed to download videos, audios and subtitles from the Microsoft Learn platform. The script allows users to specify the quality of videos and the preferred languages for subtitles.
+Download video, audio and subtitles of Microsoft Learn episodes, choosing the video quality and the subtitle languages.
 
-![GUI Interface](screenshots/manual.png)
-![URL Generator](screenshots/url_generator.png)
-![Links From File](screenshots/from_file.png)
+There are two editions: a **Windows app** (PowerShell + WPF), described first, and the original [Python version with a Gradio interface](#python-version-gradio).
+
 ---
-## Windows edition (PowerShell + WPF)
+## Windows app (PowerShell + WPF)
 
-The same downloader as a native window: no Python, no packages, no web server. It needs only Windows PowerShell 5.1, which is part of Windows.
+A native window: no Python, no packages, no web server. It needs only Windows PowerShell 5.1, which is part of Windows.
 
 ![Windows edition: URL list](docs/powershell-list.png)
 ![Windows edition: episodes of a show](docs/powershell-show.png)
@@ -31,7 +30,15 @@ If the best video quality fails, the next one is tried. A file gets its own name
 Development: `.\tasks.ps1 help`, procedures in [dev/PROCEDURES.md](dev/PROCEDURES.md).
 
 ---
-## Features
+## Python version (Gradio)
+
+*LearnVideoDownloader* is a Python script designed to download videos, audios and subtitles from the Microsoft Learn platform. The script allows users to specify the quality of videos and the preferred languages for subtitles.
+
+![GUI Interface](screenshots/manual.png)
+![URL Generator](screenshots/url_generator.png)
+![Links From File](screenshots/from_file.png)
+
+### Features
 
 - **Smart Video Quality Fallback**: Automatically downloads the best available quality (high → medium → low)
 - **Granular Content Selection**: Choose exactly what to download (Video, Audio, Subtitles) through the GUI
@@ -46,7 +53,7 @@ Development: `.\tasks.ps1 help`, procedures in [dev/PROCEDURES.md](dev/PROCEDURE
   - Content type selection (Video, Audio, Subtitles)
 - Command-line interface for automation
 ---
-## 🎯 Why LearnVideoDownloader?
+### 🎯 Why LearnVideoDownloader?
 
 Unlike generic tools like `yt-dlp`, which require manual extraction of streaming manifests (`.m3u8` or `.mpd`) using browser developer tools, **LearnVideoDownloader** is purpose-built for Microsoft Learn:
 
@@ -79,7 +86,7 @@ Unlike generic tools like `yt-dlp`, which require manual extraction of streaming
 
 **LearnVideoDownloader saves time and frustration by automating all of this.**
 ---
-## Smart Video Quality Fallback
+### Smart Video Quality Fallback
 
 The system automatically selects the best available video quality:
 
@@ -90,7 +97,7 @@ The system automatically selects the best available video quality:
 
 This ensures you always get the best possible video quality without manual intervention, while avoiding duplicate downloads.
 
-## Content Type Selection
+### Content Type Selection
 
 The GUI now allows granular control over what content to download:
 
@@ -100,7 +107,7 @@ The GUI now allows granular control over what content to download:
 
 You can choose any combination (e.g., only audio + subtitles, or only video, etc.).
 ---
-## Important
+### Important
 
 - Downloads videos and audio files in their original quality without re-encoding
 - By default, files are saved in the `downloads` directory within the project folder
@@ -144,7 +151,7 @@ Our Smart URL Generator works with **any two sample URLs** from the same video s
 ```
 > If your course uses links with leading zeros, the generator will keep them; if not, the output will use plain numbers.
 ---
-## Requirements
+### Requirements
 
 - Python 3.x
 - Requests library
@@ -152,7 +159,7 @@ Our Smart URL Generator works with **any two sample URLs** from the same video s
 - python-dotenv library
 - Gradio library (for GUI)
 ---
-## Installation
+### Installation
 
 1. Clone the repository:
 
@@ -171,7 +178,7 @@ cd LearnVideoDownloader
 pip install requests beautifulsoup4 tqdm python-dotenv gradio
 ```
 ---
-## Configuration
+### Configuration
 
 You can configure the download directory by setting the `DOWNLOAD_DIR` environment variable. There are two ways to do this:
 
@@ -191,7 +198,7 @@ set DOWNLOAD_DIR=C:\path\to\your\download\directory
 
 If no download directory is specified, files will be saved in the `downloads` directory within the project folder.
 ---
-## Usage
+### Usage
 
 ### GUI Interface
 
@@ -244,7 +251,7 @@ for url in urls:
     )
 ```
 
-## Fetch All Links in a Video Series
+### Fetch All Links in a Video Series
 The LearnVideoFetcher script extends the functionality of the main project by dynamically generating URLs for a series of videos based on a specified base URL and number of modules.
 ### Usage:
 To fetch all links in a video series, follow these steps:
@@ -262,7 +269,7 @@ python fetch_all_links.py https://learn.microsoft.com/en-us/shows/on-demand-inst
 ```
 This script will automatically generate URLs for modules 1 through 7 and download their associated content.
 
-## Fetch Links from File
+### Fetch Links from File
 
 In addition to the existing functionality, the script allows you to fetch and download content from a text file containing a list of links.
 
