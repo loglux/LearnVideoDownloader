@@ -140,12 +140,12 @@ function Get-LvdVideoData([string]$Url, [string]$ApiBase, [System.Threading.Canc
     [pscustomobject]@{ Title = $page.Title; Video = $data.publicVideo }
 }
 
-# Options: Folder, Video, Audio, Subtitles, Languages (empty = all), and optionally ApiBase, Token.
+# Options: Folder, Video, Audio, Subtitles, Languages (empty = all), and optionally SkipExisting, ApiBase, Token.
 function Invoke-LvdBatch {
     param([string[]]$Url, [hashtable]$Options, [scriptblock]$OnEvent)
     $token = if ($Options.Token) { $Options.Token } else { [System.Threading.CancellationToken]::None }
     $apiBase = if ($Options.ApiBase) { $Options.ApiBase } else { $script:LvdApiBase }
-    $state = @{ Files = 0; Failures = 0; Index = 0 }
+    $state = @{ Files = 0; Skipped = 0; Failures = 0; Index = 0 }
     $total = @($Url).Count
 
     function Write-LvdLog([string]$Text) { & $OnEvent @{ Type = 'log'; Text = $Text } }
@@ -153,6 +153,12 @@ function Invoke-LvdBatch {
     # true when saved; a cancel goes up, any other failure is reported and counted by the caller
     function Save-LvdItem([string]$Source, [string]$Kind, [string]$FileName) {
         $path = Join-Path (Join-Path $Options.Folder $Kind) $FileName
+        # a file has its own name only when it arrived completely (see Save-LvdFile)
+        if ($Options.SkipExisting -and [IO.File]::Exists($path)) {
+            $state.Skipped++
+            Write-LvdLog "  Already there: $FileName"
+            return $true
+        }
         Write-LvdLog "  Downloading $FileName"
         try {
             Save-LvdFile $Source $path $token {
@@ -209,8 +215,8 @@ function Invoke-LvdBatch {
         & $OnEvent @{ Type = 'progress'; Name = ''; Percent = 100; Overall = [int][Math]::Floor($state.Index * 100 / $total) }
     }
     $word = if ($cancelled) { 'Cancelled' } else { 'Finished' }
-    Write-LvdLog "$word. Files saved: $($state.Files). Failures: $($state.Failures)."
-    [pscustomobject]@{ Files = $state.Files; Failures = $state.Failures; Cancelled = $cancelled }
+    Write-LvdLog "$word. Files saved: $($state.Files). Skipped: $($state.Skipped). Failures: $($state.Failures)."
+    [pscustomobject]@{ Files = $state.Files; Skipped = $state.Skipped; Failures = $state.Failures; Cancelled = $cancelled }
 }
 
 # A show's address, one of its episodes' addresses, or just its name.

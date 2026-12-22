@@ -11,7 +11,7 @@ param([switch]$LoadOnly)
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
 
-$script:Version = '1.0.0'
+$script:Version = '1.1.0'
 $script:EnginePath = Join-Path $PSScriptRoot 'Engine.ps1'
 . $EnginePath
 
@@ -35,7 +35,7 @@ function Add-Log([string]$Text) {
 }
 
 $settings = @{ Folder = Join-Path $(if ($TestData) { $TestData } else { $Root }) 'downloads'
-    Video = $true; Audio = $true; Subtitles = $true; Languages = @('en-us') }
+    Video = $true; Audio = $true; Subtitles = $true; SkipExisting = $true; Languages = @('en-us') }
 if (Test-Path -LiteralPath $SettingsPath) {
     try {
         $saved = [IO.File]::ReadAllText($SettingsPath) | ConvertFrom-Json
@@ -43,7 +43,7 @@ if (Test-Path -LiteralPath $SettingsPath) {
     } catch { Add-Log "The settings file could not be read, using the defaults: $($_.Exception.Message)" }
 }
 $Ui.Folder.Text = $settings.Folder
-foreach ($kind in 'Video', 'Audio', 'Subtitles') { $Ui[$kind].IsChecked = [bool]$settings[$kind] }
+foreach ($kind in 'Video', 'Audio', 'Subtitles', 'SkipExisting') { $Ui[$kind].IsChecked = [bool]$settings[$kind] }
 foreach ($language in 'en-us', 'ru-ru', 'zh-cn', 'zh-tw', 'ko-kr', 'it-it', 'pt-pt', 'ja-jp', 'pl-pl', 'de-de', 'cs-cz', 'es-es', 'fr-fr') {
     $box = [System.Windows.Controls.CheckBox]@{ Content = $language; IsChecked = $language -in @($settings.Languages); Style = $Window.FindResource('Tick') }
     [System.Windows.Automation.AutomationProperties]::SetAutomationId($box, "Language-$language")
@@ -54,7 +54,8 @@ function Get-Language { @($Ui.Languages.Children | Where-Object IsChecked | ForE
 
 function Save-Setting {
     $data = [ordered]@{ Folder = $Ui.Folder.Text; Video = [bool]$Ui.Video.IsChecked; Audio = [bool]$Ui.Audio.IsChecked
-        Subtitles = [bool]$Ui.Subtitles.IsChecked; Languages = @(Get-Language) }
+        Subtitles = [bool]$Ui.Subtitles.IsChecked
+        SkipExisting = [bool]$Ui.SkipExisting.IsChecked; Languages = @(Get-Language) }
     try { [IO.File]::WriteAllText($SettingsPath, ($data | ConvertTo-Json)) }
     catch { Add-Log "The settings could not be saved: $($_.Exception.Message)" }
 }
@@ -71,6 +72,15 @@ function Get-SelectedUrl {
         1 { @(New-LvdUrlSequence $Ui.Sample1.Text.Trim() $Ui.Sample2.Text.Trim() (Get-Number $Ui.SequenceCount)) }
         2 { @(Get-LvdUrlList $Ui.FilePath.Text.Trim().Trim('"')) }
         3 { @($Ui.Episodes.Items | Where-Object IsChecked | ForEach-Object Tag) }
+    }
+}
+
+# Shows only the episodes whose title has the text of the Find box.
+function Select-ByTitle {
+    $find = $Ui.Find.Text.Trim()
+    foreach ($box in $Ui.Episodes.Items) {
+        $match = -not $find -or "$($box.Content)".IndexOf($find, [StringComparison]::CurrentCultureIgnoreCase) -ge 0
+        $box.Visibility = if ($match) { 'Visible' } else { 'Collapsed' }
     }
 }
 
@@ -96,7 +106,7 @@ function Start-Worker([hashtable]$Work) {
                     $work.Options.Token = $token
                     $result = Invoke-LvdBatch -Url $work.Url -Options $work.Options -OnEvent { param($e) $queue.Enqueue($e) }
                     $word = if ($result.Cancelled) { 'Cancelled' } else { 'Finished' }
-                    $queue.Enqueue(@{ Type = 'status'; Text = "$word`: $($result.Files) saved, $($result.Failures) failed" })
+                    $queue.Enqueue(@{ Type = 'status'; Text = "$word`: $($result.Files) saved, $($result.Skipped) skipped, $($result.Failures) failed" })
                 }
             } catch {
                 $message = if ($token.IsCancellationRequested) { 'Cancelled' } else { "Error: $($_.Exception.GetBaseException().Message)" }
@@ -127,6 +137,7 @@ function Update-FromJob {
                     $box = [System.Windows.Controls.CheckBox]@{ Content = "$($episode.Date)  $($episode.Title -replace '_', '__')"; Tag = $episode.Url }
                     [void]$Ui.Episodes.Items.Add($box)
                 }
+                Select-ByTitle
                 $Ui.ShowInfo.Text = "$($message.List.Episodes.Count) of $($message.List.Total) episodes, newest first"
                 $Ui.Status.Text = 'Tick the episodes, then Download'
             }
@@ -151,7 +162,7 @@ $Ui.Start.Add_Click({
             $languages = @(Get-Language)
             if ($Ui.Subtitles.IsChecked -and -not $languages.Count) { throw 'Tick at least one subtitle language' }
             $options = @{ Folder = $folder; Video = [bool]$Ui.Video.IsChecked; Audio = [bool]$Ui.Audio.IsChecked
-                Subtitles = [bool]$Ui.Subtitles.IsChecked; Languages = $languages }
+                Subtitles = [bool]$Ui.Subtitles.IsChecked; Languages = $languages; SkipExisting = [bool]$Ui.SkipExisting.IsChecked }
             if ($TestSite) { $options.ApiBase = "$TestSite/api" }
             Save-Setting
             $Ui.Log.Clear()
@@ -172,7 +183,8 @@ $Ui.ListShow.Add_Click({
         } catch { $Ui.Status.Text = $_.Exception.Message; Add-Log $_.Exception.Message }
     })
 $Ui.Cancel.Add_Click({ if ($Job) { $Job.Cancel.Cancel(); $Ui.Status.Text = 'Cancelling...' } })
-$Ui.SelectAll.Add_Click({ foreach ($box in $Ui.Episodes.Items) { $box.IsChecked = $true } })
+$Ui.Find.Add_TextChanged({ Select-ByTitle })
+$Ui.SelectAll.Add_Click({ foreach ($box in $Ui.Episodes.Items) { if ($box.Visibility -eq 'Visible') { $box.IsChecked = $true } } })
 $Ui.SelectNone.Add_Click({ foreach ($box in $Ui.Episodes.Items) { $box.IsChecked = $false } })
 $Ui.BrowseFile.Add_Click({
         $dialog = [Microsoft.Win32.OpenFileDialog]@{ Filter = 'Text files (*.txt)|*.txt|All files (*.*)|*.*' }

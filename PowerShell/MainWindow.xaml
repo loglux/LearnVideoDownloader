@@ -1,6 +1,6 @@
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Learn Video Downloader" Width="780" Height="740" MinWidth="680" MinHeight="620"
+        Title="Learn Video Downloader" Width="780" Height="800" MinWidth="680" MinHeight="680"
         WindowStartupLocation="CenterScreen" UseLayoutRounding="True">
     <!-- Every size, gap and colour of the window is here. The elements below only say what they are and where. -->
     <Window.Resources>
@@ -100,7 +100,7 @@
     <Grid x:Name="Root" Style="{StaticResource Surface}">
         <Grid Style="{StaticResource Body}">
             <Grid.RowDefinitions>
-                <RowDefinition Height="260"/>
+                <RowDefinition Height="300"/>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
@@ -148,7 +148,12 @@
                                 <TextBox x:Name="ShowName"/>
                             </DockPanel>
                         </Border>
-                        <Border DockPanel.Dock="Bottom" Style="{StaticResource Before}"/>
+                        <Border DockPanel.Dock="Top" Style="{StaticResource Row}">
+                            <DockPanel>
+                                <TextBlock Style="{StaticResource Label}" Text="Find in titles"/>
+                                <TextBox x:Name="Find"/>
+                            </DockPanel>
+                        </Border>
                         <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal">
                             <Button x:Name="SelectAll" Content="Select all"/>
                             <Button x:Name="SelectNone" Style="{StaticResource Next}" Content="Select none"/>
@@ -167,6 +172,10 @@
                         <CheckBox x:Name="Audio" Style="{StaticResource Tick}" Content="Audio" IsChecked="True"/>
                         <CheckBox x:Name="Subtitles" Style="{StaticResource Tick}" Content="Subtitles" IsChecked="True"/>
                     </StackPanel>
+                </DockPanel>
+                <DockPanel>
+                    <TextBlock Style="{StaticResource Label}" Text="Existing"/>
+                    <CheckBox x:Name="SkipExisting" Content="Skip files already downloaded" IsChecked="True"/>
                 </DockPanel>
                 <Border Style="{StaticResource Row}">
                     <DockPanel>
