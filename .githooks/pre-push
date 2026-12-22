@@ -1,3 +1,0 @@
-#!/bin/sh
-# Lint and tests before a push; turned on once per clone with: .\tasks.ps1 hooks
-exec powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$(git rev-parse --show-toplevel)/tasks.ps1" check

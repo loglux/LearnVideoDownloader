@@ -21,3 +21,9 @@ jobs:
       - name: Lint and tests
         shell: powershell
         run: .\tasks.ps1 check
+      - name: Window test
+        shell: powershell
+        run: .\tasks.ps1 gui
+      - name: Release package
+        shell: powershell
+        run: .\dev\New-Release.ps1

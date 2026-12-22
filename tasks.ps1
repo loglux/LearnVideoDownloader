@@ -1,16 +1,15 @@
 <#
 .SYNOPSIS
-    The repeated operations of the PowerShell edition:  .\tasks.ps1 <check|lint|test|gui|run|hooks|help>
+    The repeated operations of the PowerShell edition:  .\tasks.ps1 <check|lint|test|gui|run|help>
 .DESCRIPTION
-    check  lint and the tests; before every push
+    check  lint and the tests (GitHub Actions runs them on every pull request)
     lint   parse, XAML, encoding, PSScriptAnalyzer
     test   the Pester tests (local HTTP server only, nothing goes to Microsoft)
     gui    drives the real window; it appears on the screen, do not use mouse or keyboard meanwhile
     run    starts the program
-    hooks  turns on .githooks\pre-push for this clone
     Runs in Windows PowerShell 5.1, the version the program targets; started from pwsh it restarts itself there.
 #>
-param([ValidateSet('check', 'lint', 'test', 'gui', 'run', 'hooks', 'help')][string]$Task = 'help')
+param([ValidateSet('check', 'lint', 'test', 'gui', 'run', 'help')][string]$Task = 'help')
 $ErrorActionPreference = 'Stop'
 
 if ($PSVersionTable.PSEdition -eq 'Core') {
@@ -40,6 +39,5 @@ switch ($Task) {
     'test' { Invoke-Tests }
     'gui' { Invoke-Script 'tests\Gui\Window.Tests.ps1' }
     'run' { Invoke-Script 'PowerShell\LearnVideoDownloader.ps1' }
-    'hooks' { git -C $PSScriptRoot config core.hooksPath .githooks; Write-Host 'pre-push hook is on' }
     'help' { Get-Help $PSCommandPath -Full }
 }

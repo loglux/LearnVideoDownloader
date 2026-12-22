@@ -3,4 +3,3 @@
 *.psd1 text eol=crlf
 *.xaml text eol=crlf
 *.cmd  text eol=crlf
-.githooks/* text eol=lf
