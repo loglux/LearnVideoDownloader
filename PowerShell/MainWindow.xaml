@@ -1,0 +1,200 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Learn Video Downloader" Width="780" Height="740" MinWidth="680" MinHeight="620"
+        WindowStartupLocation="CenterScreen" UseLayoutRounding="True">
+    <!-- Every size, gap and colour of the window is here. The elements below only say what they are and where. -->
+    <Window.Resources>
+        <!-- controls: one height (28), 8 between neighbours in a row, 8 between rows -->
+        <Style TargetType="Button">
+            <Setter Property="Height" Value="28"/>
+            <Setter Property="MinWidth" Value="96"/>
+            <Setter Property="Padding" Value="12,0"/>
+        </Style>
+        <Style TargetType="TextBox">
+            <Setter Property="Height" Value="28"/>
+            <Setter Property="Padding" Value="3,0"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+        <Style TargetType="CheckBox">
+            <Setter Property="MinHeight" Value="24"/>
+            <Setter Property="Margin" Value="0,0,16,0"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+        <Style TargetType="TextBlock">
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        <Style TargetType="TabItem">
+            <Setter Property="Padding" Value="12,4"/>
+        </Style>
+        <Style TargetType="ProgressBar">
+            <Setter Property="Height" Value="10"/>
+            <Setter Property="Margin" Value="0,0,0,4"/>
+        </Style>
+
+        <!-- multi-line boxes fill their place -->
+        <Style x:Key="Multiline" TargetType="TextBox">
+            <Setter Property="Padding" Value="3"/>
+            <Setter Property="AcceptsReturn" Value="True"/>
+            <Setter Property="VerticalScrollBarVisibility" Value="Auto"/>
+            <Setter Property="HorizontalScrollBarVisibility" Value="Auto"/>
+        </Style>
+        <Style x:Key="LogBox" TargetType="TextBox" BasedOn="{StaticResource Multiline}">
+            <Setter Property="IsReadOnly" Value="True"/>
+            <Setter Property="FontFamily" Value="Consolas"/>
+        </Style>
+        <Style x:Key="NumberBox" TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+            <Setter Property="Width" Value="56"/>
+        </Style>
+
+        <!-- the label column on the left, one width everywhere -->
+        <Style x:Key="Label" TargetType="TextBlock">
+            <Setter Property="Width" Value="88"/>
+            <Setter Property="Height" Value="24"/>
+            <Setter Property="Padding" Value="0,4,0,0"/>
+            <Setter Property="VerticalAlignment" Value="Top"/>
+        </Style>
+        <Style x:Key="Caption" TargetType="TextBlock">
+            <Setter Property="Margin" Value="0,0,0,6"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+        </Style>
+        <Style x:Key="Hint" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+            <Setter Property="Margin" Value="12,0,0,0"/>
+            <Setter Property="Foreground" Value="Gray"/>
+        </Style>
+        <Style x:Key="Status" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+            <Setter Property="Margin" Value="12,0,0,0"/>
+            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+        </Style>
+
+        <!-- the ticks of the two rows: all the same width, so they stand in columns -->
+        <Style x:Key="Tick" TargetType="CheckBox" BasedOn="{StaticResource {x:Type CheckBox}}">
+            <Setter Property="Width" Value="72"/>
+            <Setter Property="Margin" Value="0"/>
+        </Style>
+
+        <Style x:Key="Surface" TargetType="Grid">
+            <Setter Property="Background" Value="{x:Static SystemColors.WindowBrush}"/>
+        </Style>
+
+        <!-- gaps -->
+        <Style x:Key="Primary" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+        <Style x:Key="Next" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Margin" Value="8,0,0,0"/>
+        </Style>
+        <Style x:Key="Row" TargetType="FrameworkElement">
+            <Setter Property="Margin" Value="0,0,0,8"/>
+        </Style>
+        <Style x:Key="Page" TargetType="FrameworkElement">
+            <Setter Property="Margin" Value="8"/>
+        </Style>
+        <Style x:Key="Body" TargetType="FrameworkElement">
+            <Setter Property="Margin" Value="12"/>
+        </Style>
+        <Style x:Key="Before" TargetType="FrameworkElement">
+            <Setter Property="Margin" Value="8,0,0,0"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid x:Name="Root" Style="{StaticResource Surface}">
+        <Grid Style="{StaticResource Body}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="260"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <TabControl x:Name="Tabs" Style="{StaticResource Row}">
+                <TabItem x:Name="TabList" Header="URL list">
+                    <DockPanel Style="{StaticResource Page}">
+                        <TextBlock DockPanel.Dock="Top" Style="{StaticResource Caption}" Text="Episode addresses, one per line"/>
+                        <TextBox x:Name="Urls" Style="{StaticResource Multiline}"/>
+                    </DockPanel>
+                </TabItem>
+                <TabItem x:Name="TabSequence" Header="Sequence">
+                    <StackPanel Style="{StaticResource Page}">
+                        <TextBlock Style="{StaticResource Caption}" Text="Two addresses from one series. The number that differs is counted from 1."/>
+                        <TextBlock Style="{StaticResource Caption}" Text="First sample address"/>
+                        <Border Style="{StaticResource Row}"><TextBox x:Name="Sample1"/></Border>
+                        <TextBlock Style="{StaticResource Caption}" Text="Second sample address"/>
+                        <Border Style="{StaticResource Row}"><TextBox x:Name="Sample2"/></Border>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="How many"/>
+                            <Border Style="{StaticResource Before}"><TextBox x:Name="SequenceCount" Style="{StaticResource NumberBox}" Text="5"/></Border>
+                        </StackPanel>
+                    </StackPanel>
+                </TabItem>
+                <TabItem x:Name="TabFile" Header="From file">
+                    <StackPanel Style="{StaticResource Page}">
+                        <TextBlock Style="{StaticResource Caption}" Text="Text file with one address per line"/>
+                        <DockPanel>
+                            <Button x:Name="BrowseFile" DockPanel.Dock="Right" Style="{StaticResource Next}" Content="Browse..."/>
+                            <TextBox x:Name="FilePath"/>
+                        </DockPanel>
+                    </StackPanel>
+                </TabItem>
+                <TabItem x:Name="TabShow" Header="Show episodes">
+                    <DockPanel Style="{StaticResource Page}">
+                        <TextBlock DockPanel.Dock="Top" Style="{StaticResource Caption}" Text="Address or name of a show, for example https://learn.microsoft.com/en-us/shows/data-exposed/"/>
+                        <Border DockPanel.Dock="Top" Style="{StaticResource Row}">
+                            <DockPanel>
+                                <Button x:Name="ListShow" DockPanel.Dock="Right" Style="{StaticResource Next}" Content="List episodes"/>
+                                <Border DockPanel.Dock="Right" Style="{StaticResource Before}"><TextBox x:Name="ShowCount" Style="{StaticResource NumberBox}" Text="30" ToolTip="How many of the newest episodes"/></Border>
+                                <Border DockPanel.Dock="Right" Style="{StaticResource Before}"><TextBlock Text="Newest"/></Border>
+                                <TextBox x:Name="ShowName"/>
+                            </DockPanel>
+                        </Border>
+                        <Border DockPanel.Dock="Bottom" Style="{StaticResource Before}"/>
+                        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal">
+                            <Button x:Name="SelectAll" Content="Select all"/>
+                            <Button x:Name="SelectNone" Style="{StaticResource Next}" Content="Select none"/>
+                            <TextBlock x:Name="ShowInfo" Style="{StaticResource Hint}"/>
+                        </StackPanel>
+                        <Border Style="{StaticResource Row}"><ListBox x:Name="Episodes"/></Border>
+                    </DockPanel>
+                </TabItem>
+            </TabControl>
+
+            <StackPanel Grid.Row="1">
+                <DockPanel>
+                    <TextBlock Style="{StaticResource Label}" Text="Download"/>
+                    <StackPanel Orientation="Horizontal">
+                        <CheckBox x:Name="Video" Style="{StaticResource Tick}" Content="Video" IsChecked="True"/>
+                        <CheckBox x:Name="Audio" Style="{StaticResource Tick}" Content="Audio" IsChecked="True"/>
+                        <CheckBox x:Name="Subtitles" Style="{StaticResource Tick}" Content="Subtitles" IsChecked="True"/>
+                    </StackPanel>
+                </DockPanel>
+                <Border Style="{StaticResource Row}">
+                    <DockPanel>
+                        <TextBlock Style="{StaticResource Label}" Text="Languages"/>
+                        <WrapPanel x:Name="Languages"/>
+                    </DockPanel>
+                </Border>
+            </StackPanel>
+
+            <DockPanel Grid.Row="2" Style="{StaticResource Row}">
+                <TextBlock Style="{StaticResource Label}" Text="Save to"/>
+                <Button x:Name="OpenFolder" DockPanel.Dock="Right" Style="{StaticResource Next}" Content="Open"/>
+                <Button x:Name="BrowseFolder" DockPanel.Dock="Right" Style="{StaticResource Next}" Content="Browse..."/>
+                <TextBox x:Name="Folder"/>
+            </DockPanel>
+
+            <DockPanel Grid.Row="3" Style="{StaticResource Row}">
+                <Button x:Name="Start" Style="{StaticResource Primary}" Content="Download"/>
+                <Button x:Name="Cancel" Style="{StaticResource Next}" Content="Cancel" IsEnabled="False"/>
+                <TextBlock x:Name="Status" Style="{StaticResource Status}" Text="Ready"/>
+            </DockPanel>
+
+            <StackPanel Grid.Row="4" Style="{StaticResource Row}">
+                <ProgressBar x:Name="FileProgress" Maximum="100"/>
+                <ProgressBar x:Name="OverallProgress" Maximum="100"/>
+            </StackPanel>
+
+            <TextBox x:Name="Log" Grid.Row="5" Style="{StaticResource LogBox}"/>
+        </Grid>
+    </Grid>
+</Window>

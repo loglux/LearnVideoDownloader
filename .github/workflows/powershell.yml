@@ -1,0 +1,29 @@
+name: PowerShell edition
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Pester and PSScriptAnalyzer
+        shell: powershell
+        run: |
+          Install-Module Pester -RequiredVersion 6.3.0 -Scope CurrentUser -Force -SkipPublisherCheck
+          Install-Module PSScriptAnalyzer -RequiredVersion 1.25.0 -Scope CurrentUser -Force
+      - name: Lint and tests
+        shell: powershell
+        run: .\tasks.ps1 check
+      - name: Window test
+        shell: powershell
+        run: .\tasks.ps1 gui
+      - name: Release package
+        shell: powershell
+        run: .\dev\New-Release.ps1
