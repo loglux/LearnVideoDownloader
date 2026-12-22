@@ -13,7 +13,7 @@ The same downloader as a native window: no Python, no packages, no web server. I
 ![Windows edition: URL list](docs/powershell-list.png)
 ![Windows edition: episodes of a show](docs/powershell-show.png)
 
-**Start:** double-click `PowerShell\LearnVideoDownloader.cmd`.
+**Start:** download the zip from [Releases](https://github.com/loglux/LearnVideoDownloader/releases/latest), unpack it and double-click `LearnVideoDownloader.cmd` (in a clone of the repository: `PowerShell\LearnVideoDownloader.cmd`).
 
 Four ways to choose what to download:
 
