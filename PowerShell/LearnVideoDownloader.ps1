@@ -45,7 +45,7 @@ if (Test-Path -LiteralPath $SettingsPath) {
 $Ui.Folder.Text = $settings.Folder
 foreach ($kind in 'Video', 'Audio', 'Subtitles') { $Ui[$kind].IsChecked = [bool]$settings[$kind] }
 foreach ($language in 'en-us', 'ru-ru', 'zh-cn', 'zh-tw', 'ko-kr', 'it-it', 'pt-pt', 'ja-jp', 'pl-pl', 'de-de', 'cs-cz', 'es-es', 'fr-fr') {
-    $box = [System.Windows.Controls.CheckBox]@{ Content = $language; IsChecked = $language -in @($settings.Languages) }
+    $box = [System.Windows.Controls.CheckBox]@{ Content = $language; IsChecked = $language -in @($settings.Languages); Style = $Window.FindResource('Tick') }
     [System.Windows.Automation.AutomationProperties]::SetAutomationId($box, "Language-$language")
     [void]$Ui.Languages.Children.Add($box)
 }
